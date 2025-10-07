@@ -1,7 +1,6 @@
 package com.giuakyqldupm.SalesManagement.controller;
 
-import com.giuakyqldupm.SalesManagement.dto.request.CategoryRequest;
-import com.giuakyqldupm.SalesManagement.dto.request.ProductRequest;
+// ...existing imports...
 import com.giuakyqldupm.SalesManagement.dto.request.UpdateOrderStatusRequest;
 import com.giuakyqldupm.SalesManagement.dto.response.*;
 import com.giuakyqldupm.SalesManagement.service.*;
@@ -9,7 +8,6 @@ import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
-import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
@@ -22,8 +20,6 @@ import org.springframework.web.bind.annotation.*;
 public class AdminController {
 
     private final UserService userService;
-    private final ProductService productService;
-    private final CategoryService categoryService;
     private final OrderService orderService;
 
     // ============ USER MANAGEMENT ============
@@ -66,71 +62,7 @@ public class AdminController {
     }
 
     // ============ CATEGORY MANAGEMENT ============
-
-    @PostMapping("/categories")
-    @Operation(summary = "Create new category")
-    public ResponseEntity<ApiResponse<CategoryResponse>> createCategory(
-            @Valid @RequestBody CategoryRequest request) {
-        CategoryResponse category = categoryService.createCategory(request);
-        return ResponseEntity
-                .status(HttpStatus.CREATED)
-                .body(ApiResponse.success("Category created successfully", category));
-    }
-
-    @PutMapping("/categories/{id}")
-    @Operation(summary = "Update category")
-    public ResponseEntity<ApiResponse<CategoryResponse>> updateCategory(
-            @PathVariable Long id,
-            @Valid @RequestBody CategoryRequest request) {
-        CategoryResponse category = categoryService.updateCategory(id, request);
-        return ResponseEntity.ok(ApiResponse.success("Category updated successfully", category));
-    }
-
-    @DeleteMapping("/categories/{id}")
-    @Operation(summary = "Delete category")
-    public ResponseEntity<ApiResponse<String>> deleteCategory(@PathVariable Long id) {
-        categoryService.deleteCategory(id);
-        return ResponseEntity.ok(ApiResponse.success("Category deleted successfully", null));
-    }
-
-    // ============ PRODUCT MANAGEMENT ============
-
-    @GetMapping("/products")
-    @Operation(summary = "Get all products (including inactive)")
-    public ResponseEntity<ApiResponse<PageResponse<ProductResponse>>> getAllProductsAdmin(
-            @RequestParam(defaultValue = "0") int page,
-            @RequestParam(defaultValue = "12") int size,
-            @RequestParam(defaultValue = "createdAt") String sortBy,
-            @RequestParam(defaultValue = "DESC") String sortDir) {
-        PageResponse<ProductResponse> products = productService.getAllProducts(page, size, sortBy, sortDir);
-        return ResponseEntity.ok(ApiResponse.success("Products retrieved successfully", products));
-    }
-
-    @PostMapping("/products")
-    @Operation(summary = "Create new product")
-    public ResponseEntity<ApiResponse<ProductResponse>> createProduct(
-            @Valid @RequestBody ProductRequest request) {
-        ProductResponse product = productService.createProduct(request);
-        return ResponseEntity
-                .status(HttpStatus.CREATED)
-                .body(ApiResponse.success("Product created successfully", product));
-    }
-
-    @PutMapping("/products/{id}")
-    @Operation(summary = "Update product")
-    public ResponseEntity<ApiResponse<ProductResponse>> updateProduct(
-            @PathVariable Long id,
-            @Valid @RequestBody ProductRequest request) {
-        ProductResponse product = productService.updateProduct(id, request);
-        return ResponseEntity.ok(ApiResponse.success("Product updated successfully", product));
-    }
-
-    @DeleteMapping("/products/{id}")
-    @Operation(summary = "Delete product")
-    public ResponseEntity<ApiResponse<String>> deleteProduct(@PathVariable Long id) {
-        productService.deleteProduct(id);
-        return ResponseEntity.ok(ApiResponse.success("Product deleted successfully", null));
-    }
+    // Category and Product management moved to their respective controllers
 
     // ============ ORDER MANAGEMENT ============
 

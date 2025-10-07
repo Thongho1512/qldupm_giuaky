@@ -12,6 +12,8 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
 import java.nio.file.StandardCopyOption;
+import java.util.Arrays;
+import java.util.List;
 import java.util.UUID;
 
 @Service
@@ -19,6 +21,13 @@ import java.util.UUID;
 public class FileStorageService {
 
     private final Path fileStorageLocation;
+
+    // allowed extensions
+    private static final List<String> ALLOWED_EXTENSIONS = Arrays.asList(
+            "jpg", "jpeg", "png", "gif", "webp", "bmp", "jfif");
+
+    // max size 5MB
+    private static final long MAX_FILE_SIZE = 5 * 1024 * 1024;
 
     public FileStorageService(@Value("${file.upload-dir}") String uploadDir) {
         this.fileStorageLocation = Paths.get(uploadDir).toAbsolutePath().normalize();
@@ -30,24 +39,75 @@ public class FileStorageService {
         }
     }
 
+    /**
+     * Store the file, validate extension and size. Returns the saved file name (not
+     * URL).
+     */
     public String storeFile(MultipartFile file) {
+        if (file == null || file.isEmpty()) {
+            throw new BadRequestException("File is empty");
+        }
+
+        if (file.getSize() > MAX_FILE_SIZE) {
+            throw new BadRequestException("File size exceeds maximum limit of 5MB");
+        }
+
         String originalFileName = StringUtils.cleanPath(file.getOriginalFilename());
 
-        try {
-            if (originalFileName.contains("..")) {
-                throw new BadRequestException("Invalid file path: " + originalFileName);
+        if (originalFileName.contains("..")) {
+            throw new BadRequestException("Invalid file path: " + originalFileName);
+        }
+
+        // try to derive extension from filename
+        String fileExtension = "";
+        int dotIndex = originalFileName.lastIndexOf('.');
+        if (dotIndex > 0 && dotIndex < originalFileName.length() - 1) {
+            fileExtension = originalFileName.substring(dotIndex + 1).toLowerCase();
+        }
+
+        // if missing or suspicious, fall back to content type
+        if (fileExtension.isEmpty() || fileExtension.length() > 5) {
+            String contentType = file.getContentType();
+            if (contentType != null) {
+                contentType = contentType.toLowerCase();
+                if (contentType.contains("/")) {
+                    String candidate = contentType.substring(contentType.indexOf('/') + 1);
+                    // handle image/jpg vs image/jpeg
+                    if (candidate.equals("jpeg"))
+                        candidate = "jpg";
+                    if (candidate.equals("pjpeg"))
+                        candidate = "jpg";
+                    if (candidate.equals("x-png"))
+                        candidate = "png";
+                    if (candidate.equals("jfif"))
+                        candidate = "jpg";
+                    fileExtension = candidate;
+                }
             }
+        }
 
-            String fileExtension = getFileExtension(originalFileName);
-            String fileName = UUID.randomUUID().toString() + fileExtension;
+        if (fileExtension.equals("jpeg"))
+            fileExtension = "jpg";
+        if (fileExtension.equals("jfif"))
+            fileExtension = "jpg";
 
-            Path targetLocation = this.fileStorageLocation.resolve(fileName);
+        log.debug("Original filename: {} | detected extension: {} | contentType: {}", originalFileName, fileExtension,
+                file.getContentType());
+
+        if (!ALLOWED_EXTENSIONS.contains(fileExtension)) {
+            throw new BadRequestException("Invalid file type. Allowed types: " + String.join(", ", ALLOWED_EXTENSIONS));
+        }
+
+        String saveExtension = fileExtension.equals("jfif") ? "jpg" : fileExtension;
+        String newFileName = UUID.randomUUID().toString() + "." + saveExtension;
+
+        try {
+            Path targetLocation = this.fileStorageLocation.resolve(newFileName);
             Files.copy(file.getInputStream(), targetLocation, StandardCopyOption.REPLACE_EXISTING);
-
-            return "/uploads/products/" + fileName;
-
+            return newFileName;
         } catch (IOException ex) {
-            throw new BadRequestException("Could not store file " + originalFileName + ". Please try again!");
+            log.error("Could not store file {}: {}", originalFileName, ex.getMessage());
+            throw new BadRequestException("Could not store file: " + ex.getMessage());
         }
     }
 
@@ -56,15 +116,7 @@ public class FileStorageService {
             Path filePath = this.fileStorageLocation.resolve(fileName).normalize();
             Files.deleteIfExists(filePath);
         } catch (IOException ex) {
-            log.error("Could not delete file: " + fileName, ex);
+            log.error("Could not delete file: {} - {}", fileName, ex.getMessage());
         }
-    }
-
-    private String getFileExtension(String fileName) {
-        if (fileName == null) {
-            return "";
-        }
-        int dotIndex = fileName.lastIndexOf('.');
-        return (dotIndex == -1) ? "" : fileName.substring(dotIndex);
     }
 }

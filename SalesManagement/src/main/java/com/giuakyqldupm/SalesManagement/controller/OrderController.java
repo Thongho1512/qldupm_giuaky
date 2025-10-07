@@ -14,6 +14,10 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.security.access.prepost.PreAuthorize;
+import jakarta.validation.Valid;
+import org.springframework.http.HttpStatus;
+import io.swagger.v3.oas.annotations.Operation;
 
 @RestController
 @RequestMapping("/api/orders")
@@ -60,5 +64,43 @@ public class OrderController {
             @PathVariable Long id) {
         orderService.cancelOrder(id, userDetails.getUsername());
         return ResponseEntity.ok(ApiResponse.success("Order cancelled successfully", null));
+    }
+
+    // ============ ADMIN ORDER MANAGEMENT ============
+    @GetMapping("/admin")
+    @PreAuthorize("hasRole('ADMIN')")
+    @Operation(summary = "Get all orders (admin)")
+    public ResponseEntity<ApiResponse<com.giuakyqldupm.SalesManagement.dto.response.PageResponse<OrderResponse>>> getAllOrdersAdmin(
+            @RequestParam(defaultValue = "0") int page,
+            @RequestParam(defaultValue = "10") int size,
+            @RequestParam(defaultValue = "createdAt") String sortBy,
+            @RequestParam(defaultValue = "DESC") String sortDir) {
+        com.giuakyqldupm.SalesManagement.dto.response.PageResponse<OrderResponse> orders = orderService
+                .getAllOrders(page, size, sortBy, sortDir);
+        return ResponseEntity.ok(ApiResponse.success("Orders retrieved successfully", orders));
+    }
+
+    @GetMapping("/admin/status/{status}")
+    @PreAuthorize("hasRole('ADMIN')")
+    @Operation(summary = "Get orders by status (admin)")
+    public ResponseEntity<ApiResponse<com.giuakyqldupm.SalesManagement.dto.response.PageResponse<OrderResponse>>> getOrdersByStatusAdmin(
+            @PathVariable String status,
+            @RequestParam(defaultValue = "0") int page,
+            @RequestParam(defaultValue = "10") int size) {
+        com.giuakyqldupm.SalesManagement.dto.response.PageResponse<OrderResponse> orders = orderService
+                .getOrdersByStatus(status, page, size);
+        return ResponseEntity.ok(ApiResponse.success("Orders retrieved successfully", orders));
+    }
+
+    // NOTE: searching is supported via optional 'keyword' parameter on the admin
+    // GET /api/orders endpoint
+
+    @PutMapping("/admin/{id}/status")
+    @PreAuthorize("hasRole('ADMIN')")
+    @Operation(summary = "Update order status (admin)")
+    public ResponseEntity<ApiResponse<OrderResponse>> updateOrderStatusAdmin(@PathVariable Long id,
+            @Valid @RequestBody com.giuakyqldupm.SalesManagement.dto.request.UpdateOrderStatusRequest request) {
+        OrderResponse order = orderService.updateOrderStatus(id, request.getStatus());
+        return ResponseEntity.ok(ApiResponse.success("Order status updated successfully", order));
     }
 }
