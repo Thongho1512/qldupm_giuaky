@@ -1,3 +1,5 @@
+// SalesManagement/src/main/java/com/giuakyqldupm/SalesManagement/controller/ProductController.java
+
 package com.giuakyqldupm.SalesManagement.controller;
 
 import com.giuakyqldupm.SalesManagement.dto.response.ApiResponse;
@@ -30,22 +32,43 @@ public class ProductController {
     private final FileStorageService fileStorageService;
     private final ObjectMapper objectMapper;
 
+    // ============================================
+    // PHƯƠNG THỨC CHÍNH - ĐÃ SỬA ĐỂ HỖ TRỢ FILTER
+    // ============================================
     @GetMapping
-    @Operation(summary = "Get all active products with pagination")
+    @Operation(summary = "Get all active products with pagination and filters")
     public ResponseEntity<ApiResponse<PageResponse<ProductResponse>>> getAllActiveProducts(
             @RequestParam(defaultValue = "0") int page,
             @RequestParam(defaultValue = "12") int size,
             @RequestParam(defaultValue = "createdAt") String sortBy,
             @RequestParam(defaultValue = "DESC") String sortDir,
-            @RequestParam(required = false) String keyword) {
+            @RequestParam(required = false) String keyword,
+            @RequestParam(required = false) Long categoryId) { // ← THÊM THAM SỐ NÀY
+
         PageResponse<ProductResponse> products;
+
+        // LOGIC LỌC THEO THỨ TỰ ƯU TIÊN:
+        // 1. Nếu có keyword → tìm kiếm
+        // 2. Nếu có categoryId → lọc theo danh mục
+        // 3. Còn lại → lấy tất cả
+
         if (keyword != null && !keyword.isBlank()) {
+            // Tìm kiếm theo keyword
             products = productService.searchProducts(keyword, page, size);
+        } else if (categoryId != null) {
+            // Lọc theo danh mục - ĐÂY LÀ PHẦN QUAN TRỌNG
+            products = productService.getProductsByCategory(categoryId, page, size);
         } else {
+            // Lấy tất cả sản phẩm
             products = productService.getAllActiveProducts(page, size, sortBy, sortDir);
         }
+
         return ResponseEntity.ok(ApiResponse.success("Products retrieved successfully", products));
     }
+
+    // ============================================
+    // CÁC PHƯƠNG THỨC KHÁC GIỮ NGUYÊN
+    // ============================================
 
     @GetMapping("/{id}")
     @Operation(summary = "Get product by ID")
@@ -63,9 +86,6 @@ public class ProductController {
         PageResponse<ProductResponse> products = productService.getProductsByCategory(categoryId, page, size);
         return ResponseEntity.ok(ApiResponse.success("Products retrieved successfully", products));
     }
-
-    // NOTE: searching is supported via optional 'keyword' parameter on GET
-    // /api/products
 
     @GetMapping("/latest")
     @Operation(summary = "Get latest products")
@@ -90,9 +110,6 @@ public class ProductController {
             @RequestParam(value = "file", required = false) org.springframework.web.multipart.MultipartFile file,
             @RequestParam(value = "product", required = false) String productJson) {
 
-        // If the binder didn't populate categoryId (clients may send JSON string in
-        // 'product' field),
-        // try to parse productJson into the request object
         if ((request.getCategoryId() == null) && productJson != null && !productJson.isBlank()) {
             try {
                 com.giuakyqldupm.SalesManagement.dto.request.ProductRequest parsed = objectMapper.readValue(productJson,
@@ -113,7 +130,6 @@ public class ProductController {
                 .body(ApiResponse.success("Product created successfully", product));
     }
 
-    // Also accept JSON payloads for clients that don't upload images
     @PostMapping(consumes = { org.springframework.http.MediaType.APPLICATION_JSON_VALUE })
     @PreAuthorize("hasRole('ADMIN')")
     @Operation(summary = "Create new product (admin) - JSON")
@@ -124,7 +140,6 @@ public class ProductController {
                 .body(ApiResponse.success("Product created successfully", product));
     }
 
-    // Admin endpoints for product management
     @GetMapping("/admin/all")
     @PreAuthorize("hasRole('ADMIN')")
     @Operation(summary = "Get all products (admin)")
@@ -145,8 +160,6 @@ public class ProductController {
             @RequestParam(value = "file", required = false) org.springframework.web.multipart.MultipartFile file,
             @RequestParam(value = "product", required = false) String productJson) {
 
-        // If a new file is uploaded, delete previous image (if any) and store the new
-        // one
         if ((request.getCategoryId() == null) && productJson != null && !productJson.isBlank()) {
             try {
                 com.giuakyqldupm.SalesManagement.dto.request.ProductRequest parsed = objectMapper.readValue(productJson,
@@ -158,11 +171,9 @@ public class ProductController {
         }
 
         if (file != null && !file.isEmpty()) {
-            // fetch existing product to get current image url
             ProductResponse existing = productService.getProductById(id);
             String existingImageUrl = existing.getImageUrl();
             if (existingImageUrl != null && !existingImageUrl.isBlank()) {
-                // extract filename from URL (last path segment)
                 String[] parts = existingImageUrl.split("/");
                 String fileName = parts[parts.length - 1];
                 fileStorageService.deleteFile(fileName);
@@ -175,7 +186,6 @@ public class ProductController {
         return ResponseEntity.ok(ApiResponse.success("Product updated successfully", product));
     }
 
-    // JSON update
     @PutMapping(value = "/{id}", consumes = { org.springframework.http.MediaType.APPLICATION_JSON_VALUE })
     @PreAuthorize("hasRole('ADMIN')")
     @Operation(summary = "Update product (admin) - JSON")

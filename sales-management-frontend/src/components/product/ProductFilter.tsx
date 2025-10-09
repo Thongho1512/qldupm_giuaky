@@ -1,22 +1,15 @@
+// sales-management-frontend/src/components/product/ProductFilter.tsx
 import React, { useState, useEffect } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
 import { Filter, X } from 'lucide-react';
 import { RootState, AppDispatch } from '@/store/store';
 import { fetchAllCategories } from '@/features/category/categorySlice';
 import Button from '@/components/common/Button';
-import { PRICE_RANGES, SORT_OPTIONS } from '@/utils/constants';
-import { formatCurrency } from '@/utils/formatCurrency';
-
-interface FilterState {
-  categoryId?: number;
-  minPrice?: number;
-  maxPrice?: number;
-  sortBy: string;
-  sortDir: string;
-}
+import { SORT_OPTIONS } from '@/utils/constants';
+import { ProductFilterState } from '@/types/filter.types'; // IMPORT
 
 interface ProductFilterProps {
-  onFilterChange: (filters: FilterState) => void;
+  onFilterChange: (filters: ProductFilterState) => void; // SỬ DỤNG TYPE CHUNG
   isMobile?: boolean;
   onClose?: () => void;
 }
@@ -29,7 +22,7 @@ const ProductFilter: React.FC<ProductFilterProps> = ({
   const dispatch = useDispatch<AppDispatch>();
   const { categories } = useSelector((state: RootState) => state.category);
 
-  const [filters, setFilters] = useState<FilterState>({
+  const [filters, setFilters] = useState<ProductFilterState>({ // SỬ DỤNG TYPE CHUNG
     sortBy: 'createdAt',
     sortDir: 'DESC',
   });
@@ -44,21 +37,19 @@ const ProductFilter: React.FC<ProductFilterProps> = ({
     onFilterChange(newFilters);
   };
 
-  const handlePriceRangeChange = (min?: number, max?: number) => {
-    const newFilters = { ...filters, minPrice: min, maxPrice: max };
-    setFilters(newFilters);
-    onFilterChange(newFilters);
-  };
-
   const handleSortChange = (value: string) => {
     const [sortBy, sortDir] = value.split('-');
-    const newFilters = { ...filters, sortBy, sortDir };
+    const newFilters = { 
+      ...filters, 
+      sortBy, 
+      sortDir: sortDir as 'ASC' | 'DESC' // TYPE ASSERTION
+    };
     setFilters(newFilters);
     onFilterChange(newFilters);
   };
 
   const handleClearFilters = () => {
-    const newFilters = {
+    const newFilters: ProductFilterState = {
       sortBy: 'createdAt',
       sortDir: 'DESC',
     };
@@ -66,7 +57,7 @@ const ProductFilter: React.FC<ProductFilterProps> = ({
     onFilterChange(newFilters);
   };
 
-  const hasActiveFilters = filters.categoryId || filters.minPrice || filters.maxPrice;
+  const hasActiveFilters = filters.categoryId;
 
   return (
     <div className="bg-white rounded-xl shadow-sm border border-gray-200 p-6">
@@ -129,36 +120,6 @@ const ProductFilter: React.FC<ProductFilterProps> = ({
               <span className="text-sm text-gray-700">
                 {category.name} ({category.productCount})
               </span>
-            </label>
-          ))}
-        </div>
-      </div>
-
-      {/* Price Range Filter */}
-      <div className="mb-6">
-        <h4 className="text-sm font-medium text-gray-700 mb-3">Khoảng giá</h4>
-        <div className="space-y-2">
-          <label className="flex items-center gap-2 cursor-pointer">
-            <input
-              type="radio"
-              name="price"
-              checked={!filters.minPrice && !filters.maxPrice}
-              onChange={() => handlePriceRangeChange(undefined, undefined)}
-              className="text-primary-600 focus:ring-primary-500"
-            />
-            <span className="text-sm text-gray-700">Tất cả</span>
-          </label>
-          
-          {PRICE_RANGES.map((range, index) => (
-            <label key={index} className="flex items-center gap-2 cursor-pointer">
-              <input
-                type="radio"
-                name="price"
-                checked={filters.minPrice === range.min && filters.maxPrice === range.max}
-                onChange={() => handlePriceRangeChange(range.min, range.max)}
-                className="text-primary-600 focus:ring-primary-500"
-              />
-              <span className="text-sm text-gray-700">{range.label}</span>
             </label>
           ))}
         </div>
