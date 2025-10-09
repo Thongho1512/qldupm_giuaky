@@ -19,6 +19,7 @@ import { formatDateTime } from '@/utils/formatDate';
 import { getOrderStatusColor, getOrderStatusText } from '@/utils/helpers';
 import { Order } from '@/types/order.types';
 import { ROUTES } from '@/utils/constants';
+import { ProductImage } from '@/utils/imageHelper';
 
 const OrderHistoryPage: React.FC = () => {
   const navigate = useNavigate();
@@ -249,14 +250,11 @@ const OrderHistoryPage: React.FC = () => {
               <div className="space-y-3">
                 {selectedOrder.items.map((item) => (
                   <div key={item.id} className="flex gap-4">
-                    <img
-                      src={item.productImageUrl || '/placeholder-product.jpg'}
-                      alt={item.productName}
-                      className="w-16 h-16 rounded-lg object-cover bg-gray-100"
-                      onError={(e) => {
-                        (e.target as HTMLImageElement).src = '/placeholder-product.jpg';
-                      }}
-                    />
+                    <ProductImage
+  src={item.productImageUrl}
+  alt={item.productName}
+  className="w-16 h-16 rounded-lg object-cover bg-gray-100"
+/>
                     <div className="flex-1">
                       <p className="font-medium text-gray-900">{item.productName}</p>
                       <p className="text-sm text-gray-500">

@@ -19,7 +19,7 @@ import Button from '@/components/common/Button';
 import { formatCurrency } from '@/utils/formatCurrency';
 import { ROUTES, PAYMENT_METHODS } from '@/utils/constants';
 import { useState } from 'react';
-
+import { ProductImage } from '@/utils/imageHelper';
 // Sửa schema
 const schema = yup.object({
   recipientName: yup.string().required('Họ tên người nhận là bắt buộc'),
@@ -179,15 +179,12 @@ const CheckoutPage: React.FC = () => {
                     {items.map((item) => (
                       <div key={item.product.id} className="flex gap-3">
                         <div className="flex-shrink-0 w-16 h-16 rounded-lg overflow-hidden bg-gray-100">
-                          <img
-                            src={item.product.imageUrl || '/placeholder-product.jpg'}
-                            alt={item.product.name}
-                            className="w-full h-full object-cover"
-                            onError={(e) => {
-                              (e.target as HTMLImageElement).src = '/placeholder-product.jpg';
-                            }}
-                          />
-                        </div>
+  <ProductImage
+    src={item.product.imageUrl}
+    alt={item.product.name}
+    className="w-full h-full object-cover"
+  />
+</div>
                         <div className="flex-1 min-w-0">
                           <p className="font-medium text-gray-900 text-sm truncate">
                             {item.product.name}

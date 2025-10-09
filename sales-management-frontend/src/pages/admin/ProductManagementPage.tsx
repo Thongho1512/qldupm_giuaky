@@ -28,6 +28,8 @@ import { getProductStatusColor, getProductStatusText } from '@/utils/helpers';
 import { ProductRequest } from '@/types/product.types';
 import { PRODUCT_STATUS } from '@/utils/constants';
 import toast from 'react-hot-toast';
+// THÊM (import cả 2 functions):
+import { ProductImage, getImageUrl } from '@/utils/imageHelper';
 
 const schema = yup.object({
   name: yup.string().required('Tên sản phẩm là bắt buộc'),
@@ -38,7 +40,6 @@ const schema = yup.object({
   status: yup.string().optional(),
 });
 
-const PLACEHOLDER_IMAGE = '/placeholder-product.png';
 
 const ProductManagementPage: React.FC = () => {
   const dispatch = useDispatch<AppDispatch>();
@@ -90,7 +91,7 @@ const ProductManagementPage: React.FC = () => {
         setValue('stock', product.stock);
         setValue('categoryId', product.categoryId);
         setValue('status', product.status);
-        setImagePreview(product.imageUrl || PLACEHOLDER_IMAGE);
+        setImagePreview(getImageUrl(product.imageUrl));
       }
     } else {
       setEditingProduct(null);
@@ -238,15 +239,12 @@ const ProductManagementPage: React.FC = () => {
                   products.map((product) => (
                     <tr key={product.id} className="table-row">
                       <td className="table-cell">
-                        <img
-                          src={product.imageUrl || PLACEHOLDER_IMAGE}
-                          alt={product.name}
-                          className="w-16 h-16 rounded-lg object-cover"
-                          onError={(e) => {
-                            (e.target as HTMLImageElement).src = PLACEHOLDER_IMAGE;
-                          }}
-                        />
-                      </td>
+  <ProductImage
+    src={product.imageUrl}
+    alt={product.name}
+    className="w-16 h-16 rounded-lg object-cover"
+  />
+</td>
                       <td className="table-cell font-medium">{product.name}</td>
                       <td className="table-cell">{product.categoryName}</td>
                       <td className="table-cell font-semibold">{formatCurrency(product.price)}</td>
@@ -369,9 +367,7 @@ const ProductManagementPage: React.FC = () => {
                   src={imagePreview}
                   alt="Preview"
                   className="w-full max-w-xs h-48 rounded-lg object-cover border-2 border-gray-200"
-                  onError={(e) => {
-                    (e.target as HTMLImageElement).src = PLACEHOLDER_IMAGE;
-                  }}
+                  
                 />
                 <button
                   type="button"

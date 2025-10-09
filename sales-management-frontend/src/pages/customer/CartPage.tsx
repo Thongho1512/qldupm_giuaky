@@ -10,6 +10,7 @@ import ConfirmDialog from '@/components/common/ConfirmDialog';
 import { formatCurrency } from '@/utils/formatCurrency';
 import { ROUTES } from '@/utils/constants';
 import { useState } from 'react';
+import { ProductImage } from '@/utils/imageHelper';
 
 const CartPage: React.FC = () => {
   const navigate = useNavigate();
@@ -108,18 +109,15 @@ const CartPage: React.FC = () => {
                   <div className="flex gap-6">
                     {/* Product Image */}
                     <Link
-                      to={`/products/${item.product.id}`}
-                      className="flex-shrink-0 w-24 h-24 rounded-lg overflow-hidden bg-gray-100"
-                    >
-                      <img
-                        src={item.product.imageUrl || '/placeholder-product.jpg'}
-                        alt={item.product.name}
-                        className="w-full h-full object-cover hover:scale-110 transition-transform duration-300"
-                        onError={(e) => {
-                          (e.target as HTMLImageElement).src = '/placeholder-product.jpg';
-                        }}
-                      />
-                    </Link>
+  to={`/products/${item.product.id}`}
+  className="flex-shrink-0 w-24 h-24 rounded-lg overflow-hidden bg-gray-100"
+>
+  <ProductImage
+    src={item.product.imageUrl}
+    alt={item.product.name}
+    className="w-full h-full object-cover hover:scale-110 transition-transform duration-300"
+  />
+</Link>
 
                     {/* Product Info */}
                     <div className="flex-1 min-w-0">

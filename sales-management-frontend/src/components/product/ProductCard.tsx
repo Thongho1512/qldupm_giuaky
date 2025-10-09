@@ -1,4 +1,5 @@
-import React, { useState } from 'react';
+// src/components/product/ProductCard.tsx
+import React from 'react';
 import { Link } from 'react-router-dom';
 import { ShoppingCart, Eye } from 'lucide-react';
 import { Product } from '@/types/product.types';
@@ -7,6 +8,7 @@ import { useCart } from '@/hooks/useCart';
 import Button from '@/components/common/Button';
 import Badge from '@/components/common/Badge';
 import { getProductStatusColor, getProductStatusText } from '@/utils/helpers';
+import { ProductImage } from '@/utils/imageHelper';
 import toast from 'react-hot-toast';
 
 interface ProductCardProps {
@@ -15,7 +17,6 @@ interface ProductCardProps {
 
 const ProductCard: React.FC<ProductCardProps> = ({ product }) => {
   const { addToCart, isInCart } = useCart();
-  const [imageError, setImageError] = useState(false);
 
   const handleAddToCart = (e: React.MouseEvent) => {
     e.preventDefault();
@@ -29,31 +30,7 @@ const ProductCard: React.FC<ProductCardProps> = ({ product }) => {
     addToCart(product, 1);
   };
 
-  const handleImageError = () => {
-    setImageError(true);
-  };
-
   const isOutOfStock = product.stock <= 0 || product.status === 'OUT_OF_STOCK';
-
-  // Xử lý imageUrl
-  const getImageUrl = () => {
-    if (imageError || !product.imageUrl) {
-      return '/placeholder-product.jpg';
-    }
-    
-    // Nếu imageUrl là relative path (bắt đầu với /uploads/)
-    if (product.imageUrl.startsWith('/uploads/')) {
-      return `http://localhost:8080${product.imageUrl}`;
-    }
-    
-    // Nếu imageUrl đã là full URL
-    if (product.imageUrl.startsWith('http')) {
-      return product.imageUrl;
-    }
-    
-    // Default case
-    return product.imageUrl;
-  };
 
   return (
     <Link
@@ -62,12 +39,10 @@ const ProductCard: React.FC<ProductCardProps> = ({ product }) => {
     >
       {/* Image */}
       <div className="relative aspect-square overflow-hidden bg-gray-100">
-        <img
-          src={getImageUrl()}
+        <ProductImage
+          src={product.imageUrl}
           alt={product.name}
           className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-500"
-          onError={handleImageError}
-          loading="lazy"
         />
         
         {/* Status Badge */}

@@ -1,3 +1,4 @@
+// src/pages/customer/ProductDetailPage.tsx
 import React, { useEffect, useState } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import { useDispatch, useSelector } from 'react-redux';
@@ -12,6 +13,7 @@ import Badge from '@/components/common/Badge';
 import Loading from '@/components/common/Loading';
 import { formatCurrency } from '@/utils/formatCurrency';
 import { getProductStatusColor, getProductStatusText } from '@/utils/helpers';
+import { ProductImage } from '@/utils/imageHelper';
 import toast from 'react-hot-toast';
 
 const ProductDetailPage: React.FC = () => {
@@ -99,13 +101,10 @@ const ProductDetailPage: React.FC = () => {
             <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 p-8">
               {/* Product Image */}
               <div className="aspect-square rounded-xl overflow-hidden bg-gray-100">
-                <img
-                  src={product.imageUrl || '/placeholder-product.jpg'}
+                <ProductImage
+                  src={product.imageUrl}
                   alt={product.name}
                   className="w-full h-full object-cover"
-                  onError={(e) => {
-                    (e.target as HTMLImageElement).src = '/placeholder-product.jpg';
-                  }}
                 />
               </div>
 

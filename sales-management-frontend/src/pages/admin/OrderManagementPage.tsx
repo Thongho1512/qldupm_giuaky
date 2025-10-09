@@ -16,8 +16,8 @@ import { formatDateTime } from '@/utils/formatDate';
 import { getOrderStatusColor, getOrderStatusText } from '@/utils/helpers';
 import { Order } from '@/types/order.types';
 import { ORDER_STATUS } from '@/utils/constants';
+import { ProductImage } from '@/utils/imageHelper';
 
-const PLACEHOLDER_IMAGE = '/placeholder-product.png';
 
 const OrderManagementPage: React.FC = () => {
   const dispatch = useDispatch<AppDispatch>();
@@ -310,14 +310,11 @@ const OrderManagementPage: React.FC = () => {
                     key={item.id}
                     className="flex items-center gap-4 p-4 bg-gray-50 rounded-lg"
                   >
-                    <img
-                      src={item.productImageUrl || PLACEHOLDER_IMAGE}
-                      alt={item.productName}
-                      className="w-20 h-20 rounded-lg object-cover"
-                      onError={(e) => {
-                        (e.target as HTMLImageElement).src = PLACEHOLDER_IMAGE;
-                      }}
-                    />
+                    <ProductImage
+  src={item.productImageUrl}
+  alt={item.productName}
+  className="w-20 h-20 rounded-lg object-cover"
+/>
                     <div className="flex-1">
                       <h4 className="font-medium text-gray-900">{item.productName}</h4>
                       <p className="text-sm text-gray-500">
