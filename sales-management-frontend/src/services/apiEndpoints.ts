@@ -1,4 +1,4 @@
-// API Endpoints
+// src/services/apiEndpoints.ts
 export const API_ENDPOINTS = {
   // Auth
   AUTH: {
@@ -12,11 +12,12 @@ export const API_ENDPOINTS = {
   USERS: {
     ME: '/api/users/me',
     BY_ID: (id: number) => `/api/users/${id}`,
-    ADMIN_ALL: '/api/users/admin',
-    ADMIN_UPDATE_STATUS: (id: number) => `/api/users/admin/${id}/status`,
-    ADMIN_DELETE: (id: number) => `/api/users/admin/${id}`,
-    ADMIN_CREATE: '/api/users/admin',
-    ADMIN_UPDATE: (id: number) => `/api/users/admin/${id}`,
+    ADMIN_ALL: '/api/admin/users',
+    ADMIN_SEARCH: '/api/admin/users/search',
+    ADMIN_UPDATE_STATUS: (id: number) => `/api/admin/users/${id}/status`,
+    ADMIN_DELETE: (id: number) => `/api/admin/users/${id}`,
+    ADMIN_CREATE: '/api/admin/users',
+    ADMIN_UPDATE: (id: number) => `/api/admin/users/${id}`,
   },
 
   // Products
@@ -26,7 +27,7 @@ export const API_ENDPOINTS = {
     BY_CATEGORY: (categoryId: number) => `/api/products/category/${categoryId}`,
     LATEST: '/api/products/latest',
     UPLOAD_IMAGE: '/api/products/upload-image',
-    ADMIN_ALL: '/api/products/admin/all',
+    ADMIN_ALL: '/api/products',
     ADMIN_CREATE: '/api/products',
     ADMIN_UPDATE: (id: number) => `/api/products/${id}`,
     ADMIN_DELETE: (id: number) => `/api/products/${id}`,
@@ -47,21 +48,10 @@ export const API_ENDPOINTS = {
     MY_ORDERS: '/api/orders/my-orders',
     BY_ID: (id: number) => `/api/orders/${id}`,
     CANCEL: (id: number) => `/api/orders/${id}/cancel`,
-    ADMIN_ALL: '/api/orders/admin',
-    ADMIN_BY_STATUS: (status: string) => `/api/orders/admin/status/${status}`,
-    ADMIN_UPDATE_STATUS: (id: number) => `/api/orders/admin/${id}/status`,
-  },
-
-  // Admin
-  ADMIN: {
-    USERS: '/api/admin/users',
-    USERS_SEARCH: '/api/admin/users/search',
-    USER_STATUS: (id: number) => `/api/admin/users/${id}/status`,
-    DELETE_USER: (id: number) => `/api/admin/users/${id}`,
-    ORDERS: '/api/admin/orders',
-    ORDERS_BY_STATUS: (status: string) => `/api/admin/orders/status/${status}`,
-    ORDERS_SEARCH: '/api/admin/orders/search',
-    ORDER_STATUS: (id: number) => `/api/admin/orders/${id}/status`,
+    ADMIN_ALL: '/api/admin/orders',
+    ADMIN_BY_STATUS: (status: string) => `/api/admin/orders/status/${status}`,
+    ADMIN_SEARCH: '/api/admin/orders/search',
+    ADMIN_UPDATE_STATUS: (id: number) => `/api/admin/orders/${id}/status`,
   },
 
   // Statistics

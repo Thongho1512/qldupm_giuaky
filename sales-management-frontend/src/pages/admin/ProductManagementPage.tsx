@@ -1,3 +1,4 @@
+// src/pages/admin/ProductManagementPage.tsx
 import React, { useEffect, useState } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
 import { useForm } from 'react-hook-form';
@@ -43,6 +44,7 @@ const ProductManagementPage: React.FC = () => {
   const [imageFile, setImageFile] = useState<File | null>(null);
   const [imagePreview, setImagePreview] = useState<string>('');
   const [searchKeyword, setSearchKeyword] = useState('');
+  const [hasLoaded, setHasLoaded] = useState(false);
 
   const {
     register,
@@ -54,10 +56,14 @@ const ProductManagementPage: React.FC = () => {
     resolver: yupResolver(schema) as any,
   });
 
+  // ✅ Chỉ load 1 lần khi component mount
   useEffect(() => {
-    dispatch(fetchAllProducts({ page: currentPage, size: 10 }));
-    dispatch(fetchAllCategories());
-  }, [dispatch, currentPage]);
+    if (!hasLoaded) {
+      dispatch(fetchAllProducts({ page: 0, size: 10 }));
+      dispatch(fetchAllCategories());
+      setHasLoaded(true);
+    }
+  }, [hasLoaded, dispatch]);
 
   const handleSearch = (keyword: string) => {
     setSearchKeyword(keyword);
@@ -115,7 +121,6 @@ const ProductManagementPage: React.FC = () => {
   const onSubmit = async (data: ProductRequest) => {
     const formData = new FormData();
     
-    // Create JSON object for product data
     const productData = {
       name: data.name,
       description: data.description,

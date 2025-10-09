@@ -1,3 +1,4 @@
+// src/features/user/userAPI.ts
 import api from '@/services/api';
 import { API_ENDPOINTS } from '@/services/apiEndpoints';
 import { User } from '@/types/auth.types';
@@ -10,9 +11,16 @@ import { ApiResponse, PageResponse, SearchParams } from '@/types/api.types';
 export const getAllUsersAPI = async (
   params: SearchParams
 ): Promise<PageResponse<User>> => {
+  const { keyword, ...paginationParams } = params;
+  
+  // Nếu có keyword, dùng endpoint search
+  const endpoint = keyword 
+    ? API_ENDPOINTS.USERS.ADMIN_SEARCH 
+    : API_ENDPOINTS.USERS.ADMIN_ALL;
+  
   const response = await api.get<ApiResponse<PageResponse<User>>>(
-    API_ENDPOINTS.USERS.ADMIN_ALL,
-    { params }
+    endpoint,
+    { params: keyword ? { keyword, ...paginationParams } : paginationParams }
   );
   return response.data.data;
 };

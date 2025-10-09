@@ -1,3 +1,4 @@
+// src/pages/admin/UserManagementPage.tsx
 import React, { useEffect, useState } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
 import { useForm } from 'react-hook-form';
@@ -64,6 +65,7 @@ const UserManagementPage: React.FC = () => {
   const [editingUser, setEditingUser] = useState<number | null>(null);
   const [userToDelete, setUserToDelete] = useState<number | null>(null);
   const [searchKeyword, setSearchKeyword] = useState('');
+  const [hasLoaded, setHasLoaded] = useState(false);
 
   const {
     register,
@@ -75,9 +77,13 @@ const UserManagementPage: React.FC = () => {
     resolver: yupResolver(schema) as any,
   });
 
+  // ✅ Chỉ load 1 lần khi component mount
   useEffect(() => {
-    dispatch(fetchAllUsers({ page: currentPage, size: 10 }));
-  }, [dispatch, currentPage]);
+    if (!hasLoaded) {
+      dispatch(fetchAllUsers({ page: 0, size: 10 }));
+      setHasLoaded(true);
+    }
+  }, [hasLoaded, dispatch]);
 
   const handleSearch = (keyword: string) => {
     setSearchKeyword(keyword);
@@ -118,13 +124,11 @@ const UserManagementPage: React.FC = () => {
   };
 
   const onSubmit = async (data: UserRequest) => {
-    // Validate password for new users
     if (!editingUser && !data.password) {
       toast.error('Mật khẩu là bắt buộc khi tạo người dùng mới');
       return;
     }
 
-    // If editing and password is empty, remove it from data
     if (editingUser && !data.password) {
       const { password, ...dataWithoutPassword } = data;
       await dispatch(updateUser({ id: editingUser, data: dataWithoutPassword }));

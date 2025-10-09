@@ -1,3 +1,4 @@
+// src/features/order/orderAPI.ts
 import api from '@/services/api';
 import { API_ENDPOINTS } from '@/services/apiEndpoints';
 import { Order, OrderRequest, UpdateOrderStatusRequest } from '@/types/order.types';
@@ -48,11 +49,18 @@ export const cancelOrderAPI = async (id: number): Promise<void> => {
  * Get all orders (admin)
  */
 export const getAllOrdersAPI = async (
-  params: PaginationParams
+  params: PaginationParams & { keyword?: string }
 ): Promise<PageResponse<Order>> => {
+  const { keyword, ...paginationParams } = params;
+  
+  // Nếu có keyword, dùng endpoint search
+  const endpoint = keyword 
+    ? API_ENDPOINTS.ORDERS.ADMIN_SEARCH 
+    : API_ENDPOINTS.ORDERS.ADMIN_ALL;
+  
   const response = await api.get<ApiResponse<PageResponse<Order>>>(
-    API_ENDPOINTS.ORDERS.ADMIN_ALL,
-    { params }
+    endpoint,
+    { params: keyword ? { keyword, ...paginationParams } : paginationParams }
   );
   return response.data.data;
 };
