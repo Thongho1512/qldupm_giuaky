@@ -25,11 +25,11 @@ import { PRODUCT_STATUS } from '@/utils/constants';
 
 const schema = yup.object({
   name: yup.string().required('Tên sản phẩm là bắt buộc'),
-  description: yup.string(),
+  description: yup.string().optional(),
   price: yup.number().required('Giá là bắt buộc').min(0, 'Giá phải lớn hơn 0'),
   stock: yup.number().required('Số lượng là bắt buộc').min(0, 'Số lượng phải >= 0'),
   categoryId: yup.number().required('Danh mục là bắt buộc'),
-  status: yup.string(),
+  status: yup.string().optional(),
 });
 
 const ProductManagementPage: React.FC = () => {
@@ -51,7 +51,7 @@ const ProductManagementPage: React.FC = () => {
     reset,
     setValue,
   } = useForm<ProductRequest>({
-    resolver: yupResolver(schema),
+    resolver: yupResolver(schema) as any,
   });
 
   useEffect(() => {

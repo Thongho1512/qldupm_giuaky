@@ -20,6 +20,7 @@ import { formatCurrency } from '@/utils/formatCurrency';
 import { ROUTES, PAYMENT_METHODS } from '@/utils/constants';
 import { useState } from 'react';
 
+// Sửa schema
 const schema = yup.object({
   recipientName: yup.string().required('Họ tên người nhận là bắt buộc'),
   recipientPhone: yup
@@ -27,7 +28,7 @@ const schema = yup.object({
     .required('Số điện thoại là bắt buộc')
     .matches(/^[0-9]{10,11}$/, 'Số điện thoại phải có 10-11 chữ số'),
   shippingAddress: yup.string().required('Địa chỉ giao hàng là bắt buộc'),
-  notes: yup.string(),
+  notes: yup.string().optional(),
   paymentMethod: yup.string().required('Phương thức thanh toán là bắt buộc'),
 });
 
@@ -46,7 +47,7 @@ const CheckoutPage: React.FC = () => {
     formState: { errors },
     setValue,
   } = useForm<CheckoutFormData>({
-    resolver: yupResolver(schema),
+    resolver: yupResolver(schema) as any,
     defaultValues: {
       paymentMethod: 'COD',
     },

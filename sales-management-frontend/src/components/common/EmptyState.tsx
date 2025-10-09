@@ -21,14 +21,14 @@ const EmptyState: React.FC<EmptyStateProps> = ({
   const getIcon = () => {
     if (typeof icon !== 'string') return icon;
 
-    const iconMap = {
+    const iconMap: Record<string, React.ReactNode> = {
       product: <Package size={64} />,
       cart: <ShoppingCart size={64} />,
       order: <FileText size={64} />,
       user: <Users size={64} />,
     };
 
-    return iconMap[icon];
+    return iconMap[icon] || <Package size={64} />;
   };
 
   return (

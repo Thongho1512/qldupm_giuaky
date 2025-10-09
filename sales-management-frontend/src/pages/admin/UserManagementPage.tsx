@@ -27,16 +27,17 @@ import { getUserStatusColor, getUserStatusText, getUserRoleText } from '@/utils/
 import { UserRequest } from '@/types/user.types';
 import { USER_STATUS, USER_ROLE } from '@/utils/constants';
 
+// Sửa schema
 const schema = yup.object({
   username: yup
     .string()
     .required('Tên đăng nhập là bắt buộc')
     .min(3, 'Tên đăng nhập phải có ít nhất 3 ký tự')
     .matches(/^[a-zA-Z0-9_]+$/, 'Tên đăng nhập chỉ chứa chữ cái, số và gạch dưới'),
-  password: yup.string().min(6, 'Mật khẩu phải có ít nhất 6 ký tự'),
+  password: yup.string().optional().min(6, 'Mật khẩu phải có ít nhất 6 ký tự'),
   email: yup.string().required('Email là bắt buộc').email('Email không hợp lệ'),
-  fullName: yup.string(),
-  phone: yup.string().matches(/^[0-9]{10,11}$/, {
+  fullName: yup.string().optional(),
+  phone: yup.string().optional().matches(/^[0-9]{10,11}$/, {
     message: 'Số điện thoại phải có 10-11 chữ số',
     excludeEmptyString: true,
   }),
@@ -62,7 +63,7 @@ const UserManagementPage: React.FC = () => {
     reset,
     setValue,
   } = useForm<UserRequest>({
-    resolver: yupResolver(schema),
+    resolver: yupResolver(schema) as any,
   });
 
   useEffect(() => {

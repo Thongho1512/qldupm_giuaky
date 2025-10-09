@@ -1,6 +1,5 @@
 import { useSelector } from 'react-redux';
 import { RootState } from '@/store/store';
-import { User } from '@/types/auth.types';
 
 /**
  * Custom hook for accessing auth state
@@ -11,6 +10,7 @@ export const useAuth = () => {
     (state: RootState) => state.auth
   );
 
+  // Tính toán isAdmin từ user.role thay vì lưu trong state
   const isAdmin = user?.role === 'ADMIN';
   const isCustomer = user?.role === 'CUSTOMER';
 

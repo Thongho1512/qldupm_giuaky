@@ -23,11 +23,12 @@ export interface PaginationParams {
   size?: number;
   sortBy?: string;
   sortDir?: 'ASC' | 'DESC';
+  keyword?: string; // Thêm keyword vào đây
 }
 
 // Search Params
 export interface SearchParams extends PaginationParams {
-  keyword?: string;
+  keyword?: string; // Đã có từ PaginationParams nhưng vẫn giữ để rõ ràng
 }
 
 // Error Response
