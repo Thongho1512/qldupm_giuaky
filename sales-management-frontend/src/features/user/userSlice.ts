@@ -61,7 +61,7 @@ export const createUser = createAsyncThunk(
 
 export const updateUser = createAsyncThunk(
   'user/updateUser',
-  async ({ id, data }: { id: number; data: UserRequest }, { rejectWithValue }) => {
+  async ({ id, data }: { id: number; data: Partial<UserRequest> }, { rejectWithValue }) => {
     try {
       const response = await updateUserAPI(id, data);
       return response;

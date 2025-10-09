@@ -1,7 +1,7 @@
 // User Request (for admin create/update)
 export interface UserRequest {
   username: string;
-  password: string;
+  password?: string; // Optional for updates
   email: string;
   fullName?: string;
   phone?: string;

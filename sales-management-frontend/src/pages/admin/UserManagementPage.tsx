@@ -4,6 +4,7 @@ import { useForm } from 'react-hook-form';
 import { yupResolver } from '@hookform/resolvers/yup';
 import * as yup from 'yup';
 import { Plus, Edit, Trash2, Lock } from 'lucide-react';
+import toast from 'react-hot-toast';
 import { RootState, AppDispatch } from '@/store/store';
 import {
   fetchAllUsers,
@@ -23,18 +24,26 @@ import SearchBar from '@/components/common/SearchBar';
 import Badge from '@/components/common/Badge';
 import { TableRowSkeleton } from '@/components/common/Loading';
 import { formatDateTime } from '@/utils/formatDate';
-import { getUserStatusColor, getUserStatusText, getUserRoleText } from '@/utils/helpers';
+import { getUserRoleText } from '@/utils/helpers';
 import { UserRequest } from '@/types/user.types';
 import { USER_STATUS, USER_ROLE } from '@/utils/constants';
 
-// Sửa schema
+// Validation schema
 const schema = yup.object({
   username: yup
     .string()
     .required('Tên đăng nhập là bắt buộc')
     .min(3, 'Tên đăng nhập phải có ít nhất 3 ký tự')
     .matches(/^[a-zA-Z0-9_]+$/, 'Tên đăng nhập chỉ chứa chữ cái, số và gạch dưới'),
-  password: yup.string().optional().min(6, 'Mật khẩu phải có ít nhất 6 ký tự'),
+  password: yup
+    .string()
+    .optional()
+    .test('password-length', 'Mật khẩu phải có ít nhất 6 ký tự', function(value) {
+      if (value && value.length > 0 && value.length < 6) {
+        return false;
+      }
+      return true;
+    }),
   email: yup.string().required('Email là bắt buộc').email('Email không hợp lệ'),
   fullName: yup.string().optional(),
   phone: yup.string().optional().matches(/^[0-9]{10,11}$/, {
@@ -90,7 +99,7 @@ const UserManagementPage: React.FC = () => {
         setValue('phone', user.phone || '');
         setValue('role', user.role);
         setValue('status', user.status);
-        setValue('password', ''); // Don't pre-fill password
+        setValue('password', '');
       }
     } else {
       setEditingUser(null);
@@ -109,6 +118,12 @@ const UserManagementPage: React.FC = () => {
   };
 
   const onSubmit = async (data: UserRequest) => {
+    // Validate password for new users
+    if (!editingUser && !data.password) {
+      toast.error('Mật khẩu là bắt buộc khi tạo người dùng mới');
+      return;
+    }
+
     // If editing and password is empty, remove it from data
     if (editingUser && !data.password) {
       const { password, ...dataWithoutPassword } = data;

@@ -20,7 +20,7 @@ const schema = yup.object({
 const LoginPage: React.FC = () => {
   const dispatch = useDispatch<AppDispatch>();
   const navigate = useNavigate();
-  const { isAuthenticated, isLoading, isAdmin } = useSelector((state: RootState) => state.auth);
+  const { isAuthenticated, isLoading, user } = useSelector((state: RootState) => state.auth);
 
   const {
     register,
@@ -31,15 +31,16 @@ const LoginPage: React.FC = () => {
   });
 
   useEffect(() => {
-    if (isAuthenticated) {
+    if (isAuthenticated && user) {
       // Redirect based on role
+      const isAdmin = user.role === 'ADMIN';
       if (isAdmin) {
         navigate(ROUTES.ADMIN_DASHBOARD);
       } else {
         navigate(ROUTES.HOME);
       }
     }
-  }, [isAuthenticated, isAdmin, navigate]);
+  }, [isAuthenticated, user, navigate]);
 
   const onSubmit = async (data: LoginRequest) => {
     await dispatch(login(data));

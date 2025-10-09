@@ -2,7 +2,7 @@ import api from '@/services/api';
 import { API_ENDPOINTS } from '@/services/apiEndpoints';
 import { User } from '@/types/auth.types';
 import { UserRequest } from '@/types/user.types';
-import { ApiResponse, PageResponse, PaginationParams, SearchParams } from '@/types/api.types';
+import { ApiResponse, PageResponse, SearchParams } from '@/types/api.types';
 
 /**
  * Get all users (admin)
@@ -43,7 +43,7 @@ export const createUserAPI = async (data: UserRequest): Promise<User> => {
  */
 export const updateUserAPI = async (
   id: number,
-  data: UserRequest
+  data: Partial<UserRequest>
 ): Promise<User> => {
   const response = await api.put<ApiResponse<User>>(
     API_ENDPOINTS.USERS.ADMIN_UPDATE(id),
