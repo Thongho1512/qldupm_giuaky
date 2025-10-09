@@ -29,7 +29,6 @@ import { getUserRoleText } from '@/utils/helpers';
 import { UserRequest } from '@/types/user.types';
 import { USER_STATUS, USER_ROLE } from '@/utils/constants';
 
-// Validation schema
 const schema = yup.object({
   username: yup
     .string()
@@ -65,7 +64,6 @@ const UserManagementPage: React.FC = () => {
   const [editingUser, setEditingUser] = useState<number | null>(null);
   const [userToDelete, setUserToDelete] = useState<number | null>(null);
   const [searchKeyword, setSearchKeyword] = useState('');
-  const [hasLoaded, setHasLoaded] = useState(false);
 
   const {
     register,
@@ -77,17 +75,13 @@ const UserManagementPage: React.FC = () => {
     resolver: yupResolver(schema) as any,
   });
 
-  // ✅ Chỉ load 1 lần khi component mount
+  // ✅ FIX: Chỉ load dữ liệu khi currentPage hoặc searchKeyword thay đổi
   useEffect(() => {
-    if (!hasLoaded) {
-      dispatch(fetchAllUsers({ page: 0, size: 10 }));
-      setHasLoaded(true);
-    }
-  }, [hasLoaded, dispatch]);
+    dispatch(fetchAllUsers({ page: currentPage, size: 10, keyword: searchKeyword }));
+  }, [dispatch, currentPage, searchKeyword]);
 
   const handleSearch = (keyword: string) => {
     setSearchKeyword(keyword);
-    dispatch(fetchAllUsers({ page: 0, size: 10, keyword }));
   };
 
   const handlePageChange = (page: number) => {

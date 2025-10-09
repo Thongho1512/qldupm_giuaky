@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
-import { Eye, Filter as FilterIcon } from 'lucide-react';
+import { Eye, Filter } from 'lucide-react';
 import { RootState, AppDispatch } from '@/store/store';
 import { fetchAllOrders, updateOrderStatus } from '@/features/order/orderSlice';
 import AdminLayout from '@/components/layout/AdminLayout';
@@ -17,6 +17,8 @@ import { getOrderStatusColor, getOrderStatusText } from '@/utils/helpers';
 import { Order } from '@/types/order.types';
 import { ORDER_STATUS } from '@/utils/constants';
 
+const PLACEHOLDER_IMAGE = '/placeholder-product.png';
+
 const OrderManagementPage: React.FC = () => {
   const dispatch = useDispatch<AppDispatch>();
   const { orders, isLoading, totalPages, currentPage } = useSelector(
@@ -28,35 +30,19 @@ const OrderManagementPage: React.FC = () => {
   const [searchKeyword, setSearchKeyword] = useState('');
 
   useEffect(() => {
-    loadOrders();
-  }, [dispatch, currentPage, filterStatus]);
-
-  const loadOrders = () => {
-    if (filterStatus) {
-      dispatch(
-        fetchAllOrders({
-          page: currentPage,
-          size: 10,
-          sortBy: 'createdAt',
-          sortDir: 'DESC',
-        })
-      );
-    } else {
-      dispatch(
-        fetchAllOrders({
-          page: currentPage,
-          size: 10,
-          sortBy: 'createdAt',
-          sortDir: 'DESC',
-        })
-      );
-    }
-  };
+    dispatch(
+      fetchAllOrders({
+        page: currentPage,
+        size: 10,
+        sortBy: 'createdAt',
+        sortDir: 'DESC',
+        keyword: searchKeyword,
+      })
+    );
+  }, [dispatch, currentPage, searchKeyword]);
 
   const handleSearch = (keyword: string) => {
     setSearchKeyword(keyword);
-    // In real app, would search via API
-    loadOrders();
   };
 
   const handlePageChange = (page: number) => {
@@ -66,13 +52,22 @@ const OrderManagementPage: React.FC = () => {
         size: 10,
         sortBy: 'createdAt',
         sortDir: 'DESC',
+        keyword: searchKeyword,
       })
     );
   };
 
   const handleStatusChange = async (orderId: number, newStatus: string) => {
     await dispatch(updateOrderStatus({ id: orderId, data: { status: newStatus } }));
-    loadOrders();
+    dispatch(
+      fetchAllOrders({
+        page: currentPage,
+        size: 10,
+        sortBy: 'createdAt',
+        sortDir: 'DESC',
+        keyword: searchKeyword,
+      })
+    );
   };
 
   const statusFilterOptions = [
@@ -90,10 +85,14 @@ const OrderManagementPage: React.FC = () => {
     { value: ORDER_STATUS.CANCELLED, label: 'Đã hủy' },
   ];
 
+  // Filter orders by status
+  const filteredOrders = filterStatus
+    ? orders.filter(order => order.status === filterStatus)
+    : orders;
+
   return (
     <AdminLayout>
       <div className="space-y-6">
-        {/* Header */}
         <div>
           <h1 className="text-3xl font-bold text-gray-900">Quản lý đơn hàng</h1>
           <p className="text-gray-600 mt-1">Quản lý và xử lý đơn hàng khách hàng</p>
@@ -133,8 +132,8 @@ const OrderManagementPage: React.FC = () => {
                   Array.from({ length: 5 }).map((_, i) => (
                     <TableRowSkeleton key={i} columns={7} />
                   ))
-                ) : orders.length > 0 ? (
-                  orders.map((order) => (
+                ) : filteredOrders.length > 0 ? (
+                  filteredOrders.map((order) => (
                     <tr key={order.id} className="table-row">
                       <td className="table-cell">
                         <span className="font-semibold text-primary-600">#{order.id}</span>
@@ -312,11 +311,11 @@ const OrderManagementPage: React.FC = () => {
                     className="flex items-center gap-4 p-4 bg-gray-50 rounded-lg"
                   >
                     <img
-                      src={item.productImageUrl || '/placeholder-product.jpg'}
+                      src={item.productImageUrl || PLACEHOLDER_IMAGE}
                       alt={item.productName}
                       className="w-20 h-20 rounded-lg object-cover"
                       onError={(e) => {
-                        (e.target as HTMLImageElement).src = '/placeholder-product.jpg';
+                        (e.target as HTMLImageElement).src = PLACEHOLDER_IMAGE;
                       }}
                     />
                     <div className="flex-1">

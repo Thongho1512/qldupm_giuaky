@@ -1,10 +1,14 @@
+// ============================================
+// 1. ProductManagementPage.tsx (FIXED)
+// ============================================
+
 // src/pages/admin/ProductManagementPage.tsx
 import React, { useEffect, useState } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
 import { useForm } from 'react-hook-form';
 import { yupResolver } from '@hookform/resolvers/yup';
 import * as yup from 'yup';
-import { Plus, Edit, Trash2, Image as ImageIcon } from 'lucide-react';
+import { Plus, Edit, Trash2, Image as ImageIcon, X } from 'lucide-react';
 import { RootState, AppDispatch } from '@/store/store';
 import { fetchAllProducts, createProduct, updateProduct, deleteProduct } from '@/features/product/productSlice';
 import { fetchAllCategories } from '@/features/category/categorySlice';
@@ -23,6 +27,7 @@ import { formatCurrency } from '@/utils/formatCurrency';
 import { getProductStatusColor, getProductStatusText } from '@/utils/helpers';
 import { ProductRequest } from '@/types/product.types';
 import { PRODUCT_STATUS } from '@/utils/constants';
+import toast from 'react-hot-toast';
 
 const schema = yup.object({
   name: yup.string().required('Tên sản phẩm là bắt buộc'),
@@ -32,6 +37,8 @@ const schema = yup.object({
   categoryId: yup.number().required('Danh mục là bắt buộc'),
   status: yup.string().optional(),
 });
+
+const PLACEHOLDER_IMAGE = '/placeholder-product.png';
 
 const ProductManagementPage: React.FC = () => {
   const dispatch = useDispatch<AppDispatch>();
@@ -44,7 +51,7 @@ const ProductManagementPage: React.FC = () => {
   const [imageFile, setImageFile] = useState<File | null>(null);
   const [imagePreview, setImagePreview] = useState<string>('');
   const [searchKeyword, setSearchKeyword] = useState('');
-  const [hasLoaded, setHasLoaded] = useState(false);
+  const [isUploading, setIsUploading] = useState(false);
 
   const {
     register,
@@ -56,18 +63,16 @@ const ProductManagementPage: React.FC = () => {
     resolver: yupResolver(schema) as any,
   });
 
-  // ✅ Chỉ load 1 lần khi component mount
   useEffect(() => {
-    if (!hasLoaded) {
-      dispatch(fetchAllProducts({ page: 0, size: 10 }));
-      dispatch(fetchAllCategories());
-      setHasLoaded(true);
-    }
-  }, [hasLoaded, dispatch]);
+    dispatch(fetchAllProducts({ page: currentPage, size: 10, keyword: searchKeyword }));
+  }, [dispatch, currentPage, searchKeyword]);
+
+  useEffect(() => {
+    dispatch(fetchAllCategories());
+  }, [dispatch]);
 
   const handleSearch = (keyword: string) => {
     setSearchKeyword(keyword);
-    dispatch(fetchAllProducts({ page: 0, size: 10, keyword }));
   };
 
   const handlePageChange = (page: number) => {
@@ -85,7 +90,7 @@ const ProductManagementPage: React.FC = () => {
         setValue('stock', product.stock);
         setValue('categoryId', product.categoryId);
         setValue('status', product.status);
-        setImagePreview(product.imageUrl || '');
+        setImagePreview(product.imageUrl || PLACEHOLDER_IMAGE);
       }
     } else {
       setEditingProduct(null);
@@ -103,19 +108,46 @@ const ProductManagementPage: React.FC = () => {
     setEditingProduct(null);
     setImageFile(null);
     setImagePreview('');
+    setIsUploading(false);
     reset();
   };
 
-  const handleImageChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+  const handleImageChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
-    if (file) {
-      setImageFile(file);
-      const reader = new FileReader();
-      reader.onloadend = () => {
-        setImagePreview(reader.result as string);
-      };
-      reader.readAsDataURL(file);
+    if (!file) return;
+
+    // Validate file type
+    const validTypes = ['image/jpeg', 'image/jpg', 'image/png', 'image/gif', 'image/webp'];
+    if (!validTypes.includes(file.type)) {
+      toast.error('Chỉ chấp nhận file ảnh (JPG, PNG, GIF, WebP)');
+      return;
     }
+
+    // Validate file size (5MB)
+    if (file.size > 5 * 1024 * 1024) {
+      toast.error('Kích thước file không được vượt quá 5MB');
+      return;
+    }
+
+    setIsUploading(true);
+    setImageFile(file);
+
+    // Create preview using FileReader
+    const reader = new FileReader();
+    reader.onloadend = () => {
+      setImagePreview(reader.result as string);
+      setIsUploading(false);
+    };
+    reader.onerror = () => {
+      toast.error('Không thể đọc file ảnh');
+      setIsUploading(false);
+    };
+    reader.readAsDataURL(file);
+  };
+
+  const handleRemoveImage = () => {
+    setImageFile(null);
+    setImagePreview('');
   };
 
   const onSubmit = async (data: ProductRequest) => {
@@ -123,7 +155,7 @@ const ProductManagementPage: React.FC = () => {
     
     const productData = {
       name: data.name,
-      description: data.description,
+      description: data.description || '',
       price: data.price,
       stock: data.stock,
       categoryId: data.categoryId,
@@ -136,14 +168,17 @@ const ProductManagementPage: React.FC = () => {
       formData.append('file', imageFile);
     }
 
-    if (editingProduct) {
-      await dispatch(updateProduct({ id: editingProduct, data: formData }));
-    } else {
-      await dispatch(createProduct(formData));
+    try {
+      if (editingProduct) {
+        await dispatch(updateProduct({ id: editingProduct, data: formData })).unwrap();
+      } else {
+        await dispatch(createProduct(formData)).unwrap();
+      }
+      handleCloseModal();
+      dispatch(fetchAllProducts({ page: currentPage, size: 10, keyword: searchKeyword }));
+    } catch (error) {
+      console.error('Error saving product:', error);
     }
-
-    handleCloseModal();
-    dispatch(fetchAllProducts({ page: currentPage, size: 10, keyword: searchKeyword }));
   };
 
   const handleDelete = async () => {
@@ -168,7 +203,6 @@ const ProductManagementPage: React.FC = () => {
   return (
     <AdminLayout>
       <div className="space-y-6">
-        {/* Header */}
         <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
           <div>
             <h1 className="text-3xl font-bold text-gray-900">Quản lý sản phẩm</h1>
@@ -179,13 +213,8 @@ const ProductManagementPage: React.FC = () => {
           </Button>
         </div>
 
-        {/* Search */}
-        <SearchBar
-          onSearch={handleSearch}
-          placeholder="Tìm kiếm sản phẩm..."
-        />
+        <SearchBar onSearch={handleSearch} placeholder="Tìm kiếm sản phẩm..." />
 
-        {/* Table */}
         <div className="bg-white rounded-xl shadow-sm border border-gray-200 overflow-hidden">
           <div className="overflow-x-auto">
             <table className="table">
@@ -210,11 +239,11 @@ const ProductManagementPage: React.FC = () => {
                     <tr key={product.id} className="table-row">
                       <td className="table-cell">
                         <img
-                          src={product.imageUrl || '/placeholder-product.jpg'}
+                          src={product.imageUrl || PLACEHOLDER_IMAGE}
                           alt={product.name}
                           className="w-16 h-16 rounded-lg object-cover"
                           onError={(e) => {
-                            (e.target as HTMLImageElement).src = '/placeholder-product.jpg';
+                            (e.target as HTMLImageElement).src = PLACEHOLDER_IMAGE;
                           }}
                         />
                       </td>
@@ -261,7 +290,6 @@ const ProductManagementPage: React.FC = () => {
           </div>
         </div>
 
-        {/* Pagination */}
         {totalPages > 1 && (
           <Pagination
             currentPage={currentPage}
@@ -271,7 +299,6 @@ const ProductManagementPage: React.FC = () => {
         )}
       </div>
 
-      {/* Product Form Modal */}
       <Modal
         isOpen={isModalOpen}
         onClose={handleCloseModal}
@@ -283,6 +310,7 @@ const ProductManagementPage: React.FC = () => {
             label="Tên sản phẩm"
             placeholder="Nhập tên sản phẩm"
             error={errors.name?.message}
+            required
             {...register('name')}
           />
 
@@ -300,6 +328,7 @@ const ProductManagementPage: React.FC = () => {
               type="number"
               placeholder="0"
               error={errors.price?.message}
+              required
               {...register('price')}
             />
 
@@ -308,6 +337,7 @@ const ProductManagementPage: React.FC = () => {
               type="number"
               placeholder="0"
               error={errors.stock?.message}
+              required
               {...register('stock')}
             />
           </div>
@@ -316,6 +346,7 @@ const ProductManagementPage: React.FC = () => {
             label="Danh mục"
             options={categoryOptions}
             error={errors.categoryId?.message}
+            required
             {...register('categoryId')}
           />
 
@@ -331,43 +362,62 @@ const ProductManagementPage: React.FC = () => {
             <label className="block text-sm font-medium text-gray-700 mb-2">
               Hình ảnh
             </label>
-            <div className="flex items-center gap-4">
-              {imagePreview && (
+            
+            {imagePreview ? (
+              <div className="relative inline-block">
                 <img
                   src={imagePreview}
                   alt="Preview"
-                  className="w-24 h-24 rounded-lg object-cover"
+                  className="w-full max-w-xs h-48 rounded-lg object-cover border-2 border-gray-200"
+                  onError={(e) => {
+                    (e.target as HTMLImageElement).src = PLACEHOLDER_IMAGE;
+                  }}
                 />
-              )}
-              <label className="flex-1">
-                <div className="border-2 border-dashed border-gray-300 rounded-lg p-6 text-center cursor-pointer hover:border-primary-500 transition-colors">
-                  <ImageIcon className="mx-auto text-gray-400 mb-2" size={32} />
-                  <p className="text-sm text-gray-600">
+                <button
+                  type="button"
+                  onClick={handleRemoveImage}
+                  className="absolute top-2 right-2 bg-red-500 text-white rounded-full p-1 hover:bg-red-600"
+                >
+                  <X size={16} />
+                </button>
+              </div>
+            ) : (
+              <label className="block cursor-pointer">
+                <div className="border-2 border-dashed border-gray-300 rounded-lg p-8 text-center hover:border-primary-500 transition-colors">
+                  <ImageIcon className="mx-auto text-gray-400 mb-2" size={48} />
+                  <p className="text-sm text-gray-600 mb-1">
                     Click để chọn ảnh
+                  </p>
+                  <p className="text-xs text-gray-400">
+                    JPG, PNG, GIF, WebP (Max 5MB)
                   </p>
                   <input
                     type="file"
-                    accept="image/*"
+                    accept="image/jpeg,image/jpg,image/png,image/gif,image/webp"
                     onChange={handleImageChange}
                     className="hidden"
+                    disabled={isUploading}
                   />
                 </div>
               </label>
-            </div>
+            )}
+            
+            {isUploading && (
+              <p className="text-sm text-gray-500 mt-2">Đang tải ảnh...</p>
+            )}
           </div>
 
           <div className="flex gap-3 justify-end pt-4">
             <Button type="button" variant="outline" onClick={handleCloseModal}>
               Hủy
             </Button>
-            <Button type="submit">
+            <Button type="submit" isLoading={isUploading}>
               {editingProduct ? 'Cập nhật' : 'Thêm mới'}
             </Button>
           </div>
         </form>
       </Modal>
 
-      {/* Delete Confirm Dialog */}
       <ConfirmDialog
         isOpen={productToDelete !== null}
         onClose={() => setProductToDelete(null)}
