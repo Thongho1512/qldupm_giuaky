@@ -111,37 +111,38 @@ const ProductListPage: React.FC = () => {
 
             {/* Products Grid */}
             <div className="flex-1">
-              {isLoading ? (
-                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
-                  {Array.from({ length: 9 }).map((_, i) => (
-                    <ProductCardSkeleton key={i} />
-                  ))}
-                </div>
-              ) : products.length > 0 ? (
-                <>
-                  <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
-                    {products.map((product) => (
-                      <ProductCard key={product.id} product={product} />
-                    ))}
-                  </div>
+  {isLoading ? (
+    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 auto-rows-fr">
+      {Array.from({ length: 9 }).map((_, i) => (
+        <ProductCardSkeleton key={i} />
+      ))}
+    </div>
+  ) : products.length > 0 ? (
+    <>
+      {/* Grid với auto-rows-fr để đồng đều chiều cao */}
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 auto-rows-fr">
+        {products.map((product) => (
+          <ProductCard key={product.id} product={product} />
+        ))}
+      </div>
 
-                  {/* Pagination */}
-                  {totalPages > 1 && (
-                    <Pagination
-                      currentPage={currentPage}
-                      totalPages={totalPages}
-                      onPageChange={handlePageChange}
-                    />
-                  )}
-                </>
-              ) : (
-                <EmptyState
-                  icon="product"
-                  title="Không tìm thấy sản phẩm"
-                  description="Thử thay đổi bộ lọc hoặc tìm kiếm với từ khóa khác"
-                />
-              )}
-            </div>
+      {/* Pagination */}
+      {totalPages > 1 && (
+        <Pagination
+          currentPage={currentPage}
+          totalPages={totalPages}
+          onPageChange={handlePageChange}
+        />
+      )}
+    </>
+  ) : (
+    <EmptyState
+      icon="product"
+      title="Không tìm thấy sản phẩm"
+      description="Thử thay đổi bộ lọc hoặc tìm kiếm với từ khóa khác"
+    />
+  )}
+</div>
           </div>
         </div>
       </main>

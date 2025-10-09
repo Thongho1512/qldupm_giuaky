@@ -35,10 +35,10 @@ const ProductCard: React.FC<ProductCardProps> = ({ product }) => {
   return (
     <Link
       to={`/products/${product.id}`}
-      className="group bg-white rounded-xl shadow-sm border border-gray-200 overflow-hidden hover:shadow-lg transition-all duration-300"
+      className="group bg-white rounded-xl shadow-sm border border-gray-200 overflow-hidden hover:shadow-lg transition-all duration-300 flex flex-col h-full"
     >
-      {/* Image */}
-      <div className="relative aspect-square overflow-hidden bg-gray-100">
+      {/* Image - Fixed aspect ratio */}
+      <div className="relative aspect-square overflow-hidden bg-gray-100 flex-shrink-0">
         <ProductImage
           src={product.imageUrl}
           alt={product.name}
@@ -68,18 +68,21 @@ const ProductCard: React.FC<ProductCardProps> = ({ product }) => {
         </div>
       </div>
 
-      {/* Content */}
-      <div className="p-4">
-        {/* Category */}
-        <p className="text-sm text-gray-500 mb-1">{product.categoryName}</p>
+      {/* Content - Flexible with min-height */}
+      <div className="p-4 flex flex-col flex-grow">
+        {/* Category - Fixed height */}
+        <p className="text-sm text-gray-500 mb-1 h-5 truncate">{product.categoryName}</p>
 
-        {/* Name */}
-        <h3 className="font-semibold text-gray-900 mb-2 line-clamp-2 group-hover:text-primary-600 transition-colors">
+        {/* Name - Fixed height with line clamp */}
+        <h3 className="font-semibold text-gray-900 mb-2 group-hover:text-primary-600 transition-colors h-12 line-clamp-2 leading-6">
           {product.name}
         </h3>
 
-        {/* Price & Stock */}
-        <div className="flex items-center justify-between mb-3">
+        {/* Spacer to push content to bottom */}
+        <div className="flex-grow"></div>
+
+        {/* Price & Stock - Fixed height */}
+        <div className="flex items-center justify-between mb-3 h-12">
           <div>
             <p className="text-xl font-bold text-primary-600">
               {formatCurrency(product.price)}
@@ -94,7 +97,7 @@ const ProductCard: React.FC<ProductCardProps> = ({ product }) => {
           </div>
         </div>
 
-        {/* Add to Cart Button */}
+        {/* Add to Cart Button - Fixed height */}
         <Button
           fullWidth
           size="sm"
@@ -102,6 +105,7 @@ const ProductCard: React.FC<ProductCardProps> = ({ product }) => {
           disabled={isOutOfStock}
           leftIcon={<ShoppingCart size={18} />}
           variant={isInCart(product.id) ? 'secondary' : 'primary'}
+          className="h-10"
         >
           {isOutOfStock ? 'Hết hàng' : isInCart(product.id) ? 'Đã thêm' : 'Thêm vào giỏ'}
         </Button>
