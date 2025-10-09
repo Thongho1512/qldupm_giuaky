@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { ShoppingCart, Eye } from 'lucide-react';
 import { Product } from '@/types/product.types';
@@ -15,6 +15,7 @@ interface ProductCardProps {
 
 const ProductCard: React.FC<ProductCardProps> = ({ product }) => {
   const { addToCart, isInCart } = useCart();
+  const [imageError, setImageError] = useState(false);
 
   const handleAddToCart = (e: React.MouseEvent) => {
     e.preventDefault();
@@ -28,7 +29,31 @@ const ProductCard: React.FC<ProductCardProps> = ({ product }) => {
     addToCart(product, 1);
   };
 
+  const handleImageError = () => {
+    setImageError(true);
+  };
+
   const isOutOfStock = product.stock <= 0 || product.status === 'OUT_OF_STOCK';
+
+  // Xử lý imageUrl
+  const getImageUrl = () => {
+    if (imageError || !product.imageUrl) {
+      return '/placeholder-product.jpg';
+    }
+    
+    // Nếu imageUrl là relative path (bắt đầu với /uploads/)
+    if (product.imageUrl.startsWith('/uploads/')) {
+      return `http://localhost:8080${product.imageUrl}`;
+    }
+    
+    // Nếu imageUrl đã là full URL
+    if (product.imageUrl.startsWith('http')) {
+      return product.imageUrl;
+    }
+    
+    // Default case
+    return product.imageUrl;
+  };
 
   return (
     <Link
@@ -38,12 +63,11 @@ const ProductCard: React.FC<ProductCardProps> = ({ product }) => {
       {/* Image */}
       <div className="relative aspect-square overflow-hidden bg-gray-100">
         <img
-          src={product.imageUrl || '/placeholder-product.jpg'}
+          src={getImageUrl()}
           alt={product.name}
           className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-500"
-          onError={(e) => {
-            (e.target as HTMLImageElement).src = '/placeholder-product.jpg';
-          }}
+          onError={handleImageError}
+          loading="lazy"
         />
         
         {/* Status Badge */}

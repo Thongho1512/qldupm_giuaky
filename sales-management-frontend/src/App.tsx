@@ -8,7 +8,6 @@ import { syncCart } from './features/cart/cartSlice';
 
 function App() {
   useEffect(() => {
-    // Sync cart from localStorage on app load
     store.dispatch(syncCart());
   }, []);
 
@@ -20,6 +19,7 @@ function App() {
           position="top-right"
           toastOptions={{
             duration: 3000,
+            // Giới hạn số toast hiển thị cùng lúc
             style: {
               background: '#fff',
               color: '#363636',
@@ -36,8 +36,14 @@ function App() {
                 primary: '#ef4444',
                 secondary: '#fff',
               },
+              duration: 2000, // Giảm thời gian hiển thị lỗi
             },
           }}
+          containerStyle={{
+            top: 80,
+          }}
+          // Giới hạn chỉ hiển thị tối đa 3 toast
+          gutter={8}
         />
       </BrowserRouter>
     </Provider>

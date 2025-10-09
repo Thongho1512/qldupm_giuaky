@@ -1,7 +1,10 @@
 import axios, { AxiosError, AxiosInstance, InternalAxiosRequestConfig } from 'axios';
 import toast from 'react-hot-toast';
 
-// Create axios instance
+// Track errors to prevent duplicate toasts
+let lastErrorMessage = '';
+let lastErrorTime = 0;
+
 const api: AxiosInstance = axios.create({
   baseURL: import.meta.env.VITE_API_BASE_URL || 'http://localhost:8080',
   timeout: Number(import.meta.env.VITE_API_TIMEOUT) || 30000,
@@ -13,7 +16,6 @@ const api: AxiosInstance = axios.create({
 // Request interceptor
 api.interceptors.request.use(
   (config: InternalAxiosRequestConfig) => {
-    // Get token from localStorage
     const token = localStorage.getItem('accessToken');
     
     if (token && config.headers) {
@@ -40,7 +42,6 @@ api.interceptors.response.use(
       originalRequest._retry = true;
 
       try {
-        // Try to refresh token
         const refreshToken = localStorage.getItem('refreshToken');
         
         if (refreshToken) {
@@ -51,11 +52,9 @@ api.interceptors.response.use(
 
           const { accessToken, refreshToken: newRefreshToken } = response.data.data;
 
-          // Save new tokens
           localStorage.setItem('accessToken', accessToken);
           localStorage.setItem('refreshToken', newRefreshToken);
 
-          // Retry original request with new token
           if (originalRequest.headers) {
             originalRequest.headers.Authorization = `Bearer ${accessToken}`;
           }
@@ -63,7 +62,6 @@ api.interceptors.response.use(
           return api(originalRequest);
         }
       } catch (refreshError) {
-        // Refresh token failed, logout user
         localStorage.removeItem('accessToken');
         localStorage.removeItem('refreshToken');
         localStorage.removeItem('user');
@@ -73,18 +71,28 @@ api.interceptors.response.use(
       }
     }
 
-    // Handle other errors
+    // Handle other errors - with debouncing to prevent spam
     if (error.response) {
       const message = (error.response?.data as any)?.message || 'Có lỗi xảy ra!';
+      const now = Date.now();
       
-      // Don't show toast for certain status codes in some cases
-      if (error.response.status !== 401) {
-        toast.error(message);
+      // Only show toast if it's a different message or more than 3 seconds since last error
+      if (message !== lastErrorMessage || now - lastErrorTime > 3000) {
+        if (error.response.status !== 401) {
+          toast.error(message);
+        }
+        lastErrorMessage = message;
+        lastErrorTime = now;
       }
     } else if (error.request) {
-      toast.error('Không thể kết nối đến server!');
-    } else {
-      toast.error('Có lỗi xảy ra!');
+      const now = Date.now();
+      const message = 'Không thể kết nối đến server!';
+      
+      if (message !== lastErrorMessage || now - lastErrorTime > 3000) {
+        toast.error(message);
+        lastErrorMessage = message;
+        lastErrorTime = now;
+      }
     }
 
     return Promise.reject(error);
